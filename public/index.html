@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<title>Video Display Dashboard</title>
+
+<style>
+
+body{
+    font-family:Arial;
+    background:#111;
+    color:white;
+    margin:0;
+    padding:20px;
+}
+
+.topbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:20px;
+}
+
+button{
+    padding:10px 20px;
+    border:none;
+    border-radius:5px;
+    cursor:pointer;
+}
+
+input{
+    width:500px;
+    padding:10px;
+}
+
+#container{
+    display:grid;
+    grid-template-columns:
+    repeat(auto-fill,minmax(400px,1fr));
+    gap:20px;
+}
+
+.display{
+    background:#1e1e1e;
+    border-radius:10px;
+    padding:15px;
+    box-shadow:0 0 10px black;
+}
+
+iframe{
+    width:100%;
+    height:220px;
+    border-radius:10px;
+}
+
+.info{
+    margin-top:10px;
+    line-height:1.8;
+}
+
+.online{
+    color:lime;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="topbar">
+
+<div>
+
+<input
+type="text"
+id="videoLink"
+placeholder="Paste YouTube Link"
+/>
+
+<button onclick="addDisplay()">
+Add Display
+</button>
+
+</div>
+
+<button onclick="toggleMute()">
+Mute / Unmute All
+</button>
+
+</div>
+
+<div id="container"></div>
+
+<script>
+
+let muted = 1;
+
+const locations = [
+    "New York",
+    "London",
+    "Tokyo",
+    "Dubai",
+    "Berlin",
+    "Singapore",
+    "Sydney",
+    "Toronto"
+];
+
+function convertToEmbed(url){
+
+    if(url.includes("watch?v=")){
+
+        return url.replace(
+            "watch?v=",
+            "embed/"
+        );
+
+    }
+
+    if(url.includes("youtu.be/")){
+
+        return url.replace(
+            "youtu.be/",
+            "youtube.com/embed/"
+        );
+
+    }
+
+    if(url.includes("/shorts/")){
+
+        const id =
+        url.split("/shorts/")[1]
+        .split("?")[0];
+
+        return "https://www.youtube.com/embed/" + id;
+
+    }
+
+    return url;
+}
+
+function addDisplay(){
+
+    let video =
+    document.getElementById("videoLink").value;
+
+    video = convertToEmbed(video);
+
+    const id =
+    Math.floor(Math.random() * 50000);
+
+    const location =
+    locations[
+        Math.floor(
+            Math.random() *
+            locations.length
+        )
+    ];
+
+    const div =
+    document.createElement("div");
+
+    div.className = "display";
+
+    div.innerHTML = `
+
+        <h2>
+            Display #${id}
+        </h2>
+
+        <iframe
+        src="${video}?autoplay=1&mute=${muted}"
+        allow="autoplay"
+        allowfullscreen>
+        </iframe>
+
+        <div class="info">
+
+            <div>
+                Status:
+                <span class="online">
+                Online
+                </span>
+            </div>
+
+            <div>
+                Location: ${location}
+            </div>
+
+            <div id="watch-${id}">
+                Watch Time: 0 sec
+            </div>
+
+        </div>
+
+    `;
+
+    document
+    .getElementById("container")
+    .appendChild(div);
+
+    let seconds = 0;
+
+    setInterval(() => {
+
+        seconds++;
+
+        document
+        .getElementById(`watch-${id}`)
+        .innerHTML =
+
+        "Watch Time: " +
+        seconds +
+        " sec";
+
+    }, 1000);
+
+}
+
+function toggleMute(){
+
+    muted = muted === 1 ? 0 : 1;
+
+    location.reload();
+
+}
+
+</script>
+
+</body>
+</html>
